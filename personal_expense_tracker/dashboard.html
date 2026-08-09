@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Expense Tracker</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Extra styles for dashboard-specific elements */
+        .app-container { display: flex; }
+        .sidebar-nav { display: flex; flex-direction: column; padding: 20px 15px; gap: 4px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 10px; color: #718096; text-decoration: none; transition: all 0.3s ease; font-size: 15px; }
+        .nav-item:hover { background: #f7fafc; color: #2d3748; }
+        .nav-item.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0; }
+        .page-header h1 { font-size: 28px; font-weight: 700; color: #2d3748; }
+        .page-header p { color: #718096; font-size: 14px; margin-top: 4px; }
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 16px; }
+        .user-name { font-weight: 600; color: #2d3748; font-size: 14px; }
+
+        /* Stats grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px; }
+        .stat-card { background: white; border-radius: 15px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); position: relative; overflow: hidden; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+        .stat-card.income::before { background: #48bb78; }
+        .stat-card.expense::before { background: #f56565; }
+        .stat-card.balance::before { background: #4299e1; }
+        .stat-card.budget::before { background: #ed8936; }
+        .stat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .stat-icon { font-size: 22px; }
+        .stat-label { font-size: 13px; color: #718096; font-weight: 500; }
+        .stat-value { font-size: 26px; font-weight: 700; color: #2d3748; margin-bottom: 6px; }
+        .stat-footer { font-size: 12px; color: #a0aec0; }
+
+        /* Charts */
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+        .chart-card { background: white; border-radius: 15px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .chart-header h3 { font-size: 16px; font-weight: 600; color: #2d3748; }
+        .chart-header select { padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-family: 'Poppins', sans-serif; cursor: pointer; }
+        .chart-container { position: relative; height: 220px; }
+        .chart-empty { display: flex; align-items: center; justify-content: center; height: 220px; color: #a0aec0; font-size: 14px; flex-direction: column; gap: 8px; }
+
+        /* Recent transactions */
+        .recent-transactions { background: white; border-radius: 15px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .section-header h3 { font-size: 16px; font-weight: 600; color: #2d3748; }
+        .view-all { color: #667eea; text-decoration: none; font-size: 14px; font-weight: 500; }
+        .view-all:hover { color: #764ba2; }
+
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="app-page">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">💰</span>
+                    <span class="logo-text">ExpenseTracker</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="php/expenses.php" class="nav-item">
+                    <span class="nav-icon">💸</span>
+                    <span class="nav-text">Transactions</span>
+                </a>
+                <a href="php/add_expenses.php" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">Add Transaction</span>
+                </a>
+                <a href="php/budget.php" class="nav-item">
+                    <span class="nav-icon">🎯</span>
+                    <span class="nav-text">Budget</span>
+                </a>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <div class="header-left">
+                    <h1>Dashboard</h1>
+                    <p id="welcomeText">Welcome back!</p>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile" id="userProfile">
+                        <div class="user-avatar" id="userInitial">👤</div>
+                        <div class="user-info">
+                            <span class="user-name" id="userName">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card income">
+                    <div class="stat-header">
+                        <span class="stat-icon">💰</span>
+                        <span class="stat-label">Total Income</span>
+                    </div>
+                    <div class="stat-value" id="totalIncome">₹0.00</div>
+                    <div class="stat-footer">This month</div>
+                </div>
+
+                <div class="stat-card expense">
+                    <div class="stat-header">
+                        <span class="stat-icon">💸</span>
+                        <span class="stat-label">Total Expenses</span>
+                    </div>
+                    <div class="stat-value" id="totalExpense">₹0.00</div>
+                    <div class="stat-footer">This month</div>
+                </div>
+
+                <div class="stat-card balance">
+                    <div class="stat-header">
+                        <span class="stat-icon">💵</span>
+                        <span class="stat-label">Balance</span>
+                    </div>
+                    <div class="stat-value" id="balance">₹0</div>
+                    <div class="stat-footer">Current balance</div>
+                </div>
+
+                <div class="stat-card budget" onclick="window.location.href='php/budget.php'" style="cursor:pointer;">
+                    <div class="stat-header">
+                        <span class="stat-icon">🎯</span>
+                        <span class="stat-label">Budget Status</span>
+                    </div>
+                    <div class="stat-value" id="budgetStatus">--</div>
+                    <div class="stat-footer" id="budgetFooter">Click to set a budget →</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Expense by Category</h3>
+                        <select id="categoryChartPeriod" onchange="loadCategoryChart()">
+                            <option value="month">This Month</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                        <div class="chart-empty" id="categoryChartEmpty" style="display:none;">
+                            <span style="font-size:32px;">📊</span>
+                            <span>No expense data yet</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Income vs Expenses</h3>
+                        <select id="trendChartPeriod" onchange="loadTrendChart()">
+                            <option value="7">Last 7 Days</option>
+                            <option value="30">Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                        <div class="chart-empty" id="trendChartEmpty" style="display:none;">
+                            <span style="font-size:32px;">📈</span>
+                            <span>No transaction data yet</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="recent-transactions">
+                <div class="section-header">
+                    <h3>Recent Transactions</h3>
+                    <a href="php/expenses.php" class="view-all">View All →</a>
+                </div>
+                <div id="recentTransactions">
+                    <div style="text-align:center;padding:30px;color:#a0aec0;">Loading transactions...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script>
+        // Check auth on load
+        checkAuth();
+
+        // Load all dashboard data
+        loadUserInfo();
+        loadSummary();
+        loadCategoryChart();
+        loadTrendChart();
+        loadRecentTransactions();
+
+        // ── Charts ────────────────────────────────────────
+        let categoryChartInstance = null;
+        let trendChartInstance    = null;
+
+        async function loadCategoryChart() {
+            try {
+                const response = await fetch('/personal_expense_tracker/php/get_summary.php', {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+                if (!data.success) return;
+
+                const cats = data.data.top_categories;
+
+                if (!cats || cats.length === 0) {
+                    document.getElementById('categoryChart').style.display = 'none';
+                    document.getElementById('categoryChartEmpty').style.display = 'flex';
+                    return;
+                }
+
+                document.getElementById('categoryChart').style.display = 'block';
+                document.getElementById('categoryChartEmpty').style.display = 'none';
+
+                if (categoryChartInstance) categoryChartInstance.destroy();
+
+                const ctx = document.getElementById('categoryChart').getContext('2d');
+                categoryChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: cats.map(c => c.category_name),
+                        datasets: [{
+                            data: cats.map(c => parseFloat(c.total)),
+                            backgroundColor: ['#667eea','#764ba2','#f56565','#ed8936','#48bb78','#4299e1','#9f7aea'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 12 }, padding: 15 } }
+                        }
+                    }
+                });
+            } catch (e) {
+                console.error('Category chart error:', e);
+            }
+        }
+
+        async function loadTrendChart() {
+            try {
+                const days = document.getElementById('trendChartPeriod').value;
+                const response = await fetch(`/personal_expense_tracker/php/read_transactions.php?limit=100`, {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+                if (!data.success) return;
+
+                const transactions = data.data.transactions;
+
+                if (!transactions || transactions.length === 0) {
+                    document.getElementById('trendChart').style.display = 'none';
+                    document.getElementById('trendChartEmpty').style.display = 'flex';
+                    return;
+                }
+
+                document.getElementById('trendChart').style.display = 'block';
+                document.getElementById('trendChartEmpty').style.display = 'none';
+
+                // Group by date
+                const incomeByDate  = {};
+                const expenseByDate = {};
+
+                transactions.forEach(t => {
+                    const date = t.transaction_date.split('T')[0].substring(0, 10);
+                    if (t.transaction_type === 'income') {
+                        incomeByDate[date]  = (incomeByDate[date]  || 0) + parseFloat(t.amount);
+                    } else {
+                        expenseByDate[date] = (expenseByDate[date] || 0) + parseFloat(t.amount);
+                    }
+                });
+
+                const allDates = [...new Set([...Object.keys(incomeByDate), ...Object.keys(expenseByDate)])].sort();
+
+                if (trendChartInstance) trendChartInstance.destroy();
+
+                const ctx = document.getElementById('trendChart').getContext('2d');
+                trendChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: allDates.map(d => {
+                            const date = new Date(d);
+                            return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                        }),
+                        datasets: [
+                            {
+                                label: 'Income',
+                                data: allDates.map(d => incomeByDate[d]  || 0),
+                                backgroundColor: 'rgba(72, 187, 120, 0.8)',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Expense',
+                                data: allDates.map(d => expenseByDate[d] || 0),
+                                backgroundColor: 'rgba(245, 101, 101, 0.8)',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 12 }, padding: 15 } }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#f0f0f0' }, ticks: { font: { family: 'Poppins' } } },
+                            x: { grid: { display: false }, ticks: { font: { family: 'Poppins' } } }
+                        }
+                    }
+                });
+            } catch (e) {
+                console.error('Trend chart error:', e);
+            }
+        }
+
+        async function loadRecentTransactions() {
+            try {
+                const response = await fetch('/personal_expense_tracker/php/read_transactions.php?limit=5', {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+                const container = document.getElementById('recentTransactions');
+
+                if (!data.success || data.data.transactions.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;padding:30px;color:#a0aec0;">No transactions yet. <a href="php/add_expenses.php" style="color:#667eea;">Add your first one →</a></div>';
+                    return;
+                }
+
+                container.innerHTML = data.data.transactions.map(t => `
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f0f0f0;">
+                        <div style="display:flex;align-items:center;gap:14px;">
+                            <div style="width:40px;height:40px;border-radius:10px;background:${t.transaction_type === 'income' ? 'rgba(72,187,120,0.1)' : 'rgba(245,101,101,0.1)'};display:flex;align-items:center;justify-content:center;font-size:18px;">
+                                ${t.transaction_type === 'income' ? '💰' : '💸'}
+                            </div>
+                            <div>
+                                <div style="font-weight:500;color:#2d3748;font-size:14px;">${t.description || 'No description'}</div>
+                                <div style="font-size:12px;color:#a0aec0;">${t.category_name || 'Uncategorized'} • ${new Date(t.transaction_date).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'})}</div>
+                            </div>
+                        </div>
+                        <div style="font-weight:700;font-size:15px;color:${t.transaction_type === 'income' ? '#48bb78' : '#f56565'};">
+                            ${t.transaction_type === 'income' ? '+' : '-'}₹${parseFloat(t.amount).toFixed(2)}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Recent transactions error:', e);
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                fetch('php/logout.php', { credentials: 'include' })
+                    .then(() => { window.location.href = '/personal_expense_tracker/login.html'; });
+            }
+        }
+    </script>
+</body>
+</html>

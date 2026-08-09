@@ -1,0 +1,9 @@
+STEP 1:START SERVERS
+--sudo service apache2 start
+--sudo service apache2 status
+
+--sudo service postgresql start
+--sudo service postgresql status
+ 
+STEP 2:Start project
+--http://localhost/personal_expense_tracker/

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Expense Tracker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+        }
+        .logo { text-align: center; font-size: 50px; margin-bottom: 20px; }
+        h1 { text-align: center; color: #2d3748; margin-bottom: 10px; font-size: 28px; }
+        .subtitle { text-align: center; color: #718096; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 14px; font-weight: 500; color: #2d3748; margin-bottom: 8px; }
+        input {
+            width: 100%; padding: 12px 16px;
+            border: 2px solid #e2e8f0; border-radius: 10px;
+            font-size: 15px; background: #f7fafc;
+            transition: all 0.3s ease;
+        }
+        input:focus { outline: none; border-color: #667eea; background: white; }
+        .btn-primary {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 10px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.5); }
+        .auth-footer { text-align: center; margin-top: 20px; font-size: 14px; color: #718096; }
+        .auth-footer a { color: #667eea; text-decoration: none; font-weight: 600; }
+        .error-message {
+            background: #fed7d7; color: #c53030;
+            padding: 12px; border-radius: 8px;
+            margin-bottom: 20px; font-size: 14px;
+            display: none;
+        }
+        .hint { font-size: 12px; color: #718096; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="logo">💰</div>
+        <h1>Create Account</h1>
+        <p class="subtitle">Start tracking your expenses today</p>
+
+        <div class="error-message" id="errorBox"></div>
+
+        <form action="php/register.php" method="POST">
+            <div class="form-group">
+                <label for="fullname">Full Name</label>
+                <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Choose a username" required minlength="3">
+                <small class="hint">At least 3 characters</small>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Create a password" required minlength="6">
+                <small class="hint">At least 6 characters</small>
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required>
+            </div>
+            <button type="submit" class="btn-primary">Create Account</button>
+            <div class="auth-footer">
+                <p>Already have an account? <a href="login.html">Login</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Show error from URL if redirected back with error
+        const params = new URLSearchParams(window.location.search);
+        const error  = params.get('error');
+        if (error) {
+            const box = document.getElementById('errorBox');
+            box.textContent = decodeURIComponent(error.replace(/\+/g, ' '));
+            box.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
